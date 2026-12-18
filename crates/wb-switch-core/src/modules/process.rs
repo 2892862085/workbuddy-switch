@@ -1430,9 +1430,15 @@ mod tests {
     fn variant_image_names_never_cross_match() {
         assert!(is_workbuddy_image_name("WorkBuddyAI.exe", WbVariant::Ai));
         assert!(is_workbuddy_image_name("workbuddyai", WbVariant::Ai));
-        assert!(is_workbuddy_image_name("WorkBuddyAI-app.exe", WbVariant::Ai));
+        assert!(is_workbuddy_image_name(
+            "WorkBuddyAI-app.exe",
+            WbVariant::Ai
+        ));
         assert!(is_workbuddy_image_name("workbuddyai-app", WbVariant::Ai));
-        assert!(!is_workbuddy_image_name("WorkBuddyAI-app.exe", WbVariant::Cn));
+        assert!(!is_workbuddy_image_name(
+            "WorkBuddyAI-app.exe",
+            WbVariant::Cn
+        ));
         assert!(
             !is_workbuddy_image_name("WorkBuddy.exe", WbVariant::Ai),
             "国内版主程序不得命中国际版判定"
@@ -1461,7 +1467,10 @@ mod tests {
 
         assert_eq!(
             windows_exe_names(WbVariant::Ai),
-            vec!["WorkBuddyAI.exe".to_string(), "WorkBuddyAI-app.exe".to_string()]
+            vec![
+                "WorkBuddyAI.exe".to_string(),
+                "WorkBuddyAI-app.exe".to_string()
+            ]
         );
         assert_eq!(
             windows_exe_names(WbVariant::Cn),
@@ -1513,14 +1522,8 @@ mod tests {
             .collect();
         assert_eq!(pick_latest_version_dir(&names).as_deref(), Some("5.13.2"));
         assert_eq!(pick_latest_version_dir(&[]), None);
-        assert_eq!(
-            pick_latest_version_dir(&["assets".to_string()]),
-            None
-        );
-        assert_eq!(
-            pick_latest_version_dir(&[".5.13.2.stub".to_string()]),
-            None
-        );
+        assert_eq!(pick_latest_version_dir(&["assets".to_string()]), None);
+        assert_eq!(pick_latest_version_dir(&[".5.13.2.stub".to_string()]), None);
     }
 
     /// 回归：启动命令必须剔除 ELECTRON_RUN_AS_NODE / NODE_OPTIONS，否则
@@ -1531,16 +1534,18 @@ mod tests {
         let cmd = build_windows_launch_cmd(Path::new(r"C:\tmp\WorkBuddy-app.exe"));
         let removed: Vec<String> = cmd
             .get_envs()
-            .filter_map(|(k, v)| {
-                v.is_none().then(|| k.to_string_lossy().into_owned())
-            })
+            .filter_map(|(k, v)| v.is_none().then(|| k.to_string_lossy().into_owned()))
             .collect();
         assert!(
-            removed.iter().any(|k| k.eq_ignore_ascii_case("ELECTRON_RUN_AS_NODE")),
+            removed
+                .iter()
+                .any(|k| k.eq_ignore_ascii_case("ELECTRON_RUN_AS_NODE")),
             "ELECTRON_RUN_AS_NODE 必须从子进程环境剔除: {removed:?}"
         );
         assert!(
-            removed.iter().any(|k| k.eq_ignore_ascii_case("NODE_OPTIONS")),
+            removed
+                .iter()
+                .any(|k| k.eq_ignore_ascii_case("NODE_OPTIONS")),
             "NODE_OPTIONS 必须从子进程环境剔除: {removed:?}"
         );
     }
