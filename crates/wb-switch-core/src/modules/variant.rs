@@ -446,8 +446,7 @@ mod tests {
         );
         assert_eq!(
             WbVariant::Cn.auth_file_path_at(home, HostOs::Linux),
-            home.join(".workbuddy/auth")
-                .join("workbuddy-desktop.info")
+            home.join(".workbuddy/auth").join("workbuddy-desktop.info")
         );
 
         assert_eq!(
